@@ -7,7 +7,18 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
   try {
-    const { subject, bookingDetails, customerEmail, customerName, slipBase64, slipFileName, testMode } = req.body;
+    const { subject, bookingDetails, customerEmail, customerName, slipBase64, slipFileName, testMode, requestType } = req.body || {};
+
+    // The booking form always sends all three. A request missing any of them did not
+    // come from the form (bots have hit this endpoint with empty bodies), so send nothing.
+    const isFilled = (v) => typeof v === 'string' && v.trim() !== '';
+    if (!isFilled(subject) || !isFilled(bookingDetails) || !isFilled(customerEmail)
+        || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail.trim())) {
+      return res.status(400).json({ error: 'Missing or invalid booking details' });
+    }
+
+    // 'invoice' = credit card chosen: nothing has been paid yet, only an invoice is requested.
+    const isInvoice = requestType === 'invoice';
 
     const RESEND_API_KEY = process.env.RESEND_API_KEY;
     const ADMIN_EMAIL = 'adaywithelephants@gmail.com';
@@ -34,7 +45,7 @@ export default async function handler(req, res) {
     const adminHtml = `
       <div style="font-family:Arial,sans-serif;max-width:600px;">
         ${testMode ? '<div style="background:#FFF3CD;border:1px solid #FFB74D;padding:10px;border-radius:8px;margin-bottom:12px;color:#8B6914;font-weight:bold;">TEST MODE — this is a test email, not a real booking.</div>' : ''}
-        <h2 style="color:#4CAF50;">New Booking Payment</h2>
+        <h2 style="color:#4CAF50;">${isInvoice ? 'New Invoice Request (credit card — not paid yet)' : 'New Booking Payment'}</h2>
         <pre style="background:#f5f5f5;padding:15px;border-radius:8px;font-size:14px;line-height:1.6;">${bookingDetails}</pre>
         ${slipBase64 ? '<p style="color:#888;font-size:13px;">Payment slip attached to this email.</p>' : ''}
       </div>
@@ -70,7 +81,15 @@ export default async function handler(req, res) {
 
     let customerResult = null;
 
-    if (customerEmail) {
+    {
+      const customerHeading = isInvoice ? 'Booking Request Received' : 'Booking Confirmed!';
+      const customerBody = isInvoice
+        ? 'Thank you for your booking request! We have received your details. Our team will send an invoice for credit card payment to this email address within <strong>3 hours</strong>. Your booking will be confirmed once the payment is completed.'
+        : 'Thank you for your booking! We have received your information and payment details. Our team will contact you within <strong>3 hours</strong> to confirm your reservation.';
+      const customerSubject = isInvoice
+        ? 'Booking Request Received - A Day in Chiangmai'
+        : 'Booking Confirmed - A Day in Chiangmai';
+
       const customerHtml = `
         <div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;">
           ${testMode ? '<div style="background:#FFF3CD;border:1px solid #FFB74D;padding:10px;border-radius:8px;margin-bottom:12px;color:#8B6914;font-weight:bold;text-align:center;">TEST MODE — this is a test email, not a real booking.</div>' : ''}
@@ -79,9 +98,9 @@ export default async function handler(req, res) {
             <p style="color:#ddd;margin:5px 0 0;">Elephant Sanctuary Experience</p>
           </div>
           <div style="background:white;padding:25px;border:1px solid #eee;">
-            <h2 style="color:#4CAF50;text-align:center;">Booking Confirmed!</h2>
+            <h2 style="color:#4CAF50;text-align:center;">${customerHeading}</h2>
             <p style="color:#555;line-height:1.6;">Dear ${customerName || 'Guest'},</p>
-            <p style="color:#555;line-height:1.6;">Thank you for your booking! We have received your information and payment details. Our team will contact you within <strong>3 hours</strong> to confirm your reservation.</p>
+            <p style="color:#555;line-height:1.6;">${customerBody}</p>
             <div style="background:#f9f6f2;padding:15px;border-radius:8px;margin:15px 0;">
               <pre style="font-size:13px;line-height:1.6;color:#555;margin:0;white-space:pre-wrap;">${bookingDetails}</pre>
             </div>
@@ -105,7 +124,7 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           from: 'A Day in Chiangmai <booking@adaywithelephants.com>',
           to: [testMode ? TEST_EMAIL : customerEmail],
-          subject: tag + 'Booking Confirmed - A Day in Chiangmai',
+          subject: tag + customerSubject,
           html: customerHtml,
         }),
       });
@@ -122,7 +141,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       success: true,
       testMode: !!testMode,
-      sentTo: { admin: adminRecipient, customer: customerEmail ? (testMode ? TEST_EMAIL : customerEmail) : null },
+      sentTo: { admin: adminRecipient, customer: testMode ? TEST_EMAIL : customerEmail },
       adminEmail: adminResult,
       customerEmail: customerResult,
     });

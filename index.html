@@ -34,7 +34,7 @@
     "addressCountry": "TH"
   },
   "telephone": "+66909962308",
-  "priceRange": "1,600 - 2,500 THB"
+  "priceRange": "1,800 - 2,500 THB"
 }
   </script>
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/adaywithelephants-hash/web_page/refs/heads/main/logo.png">
@@ -1781,7 +1781,7 @@
             <div class="package-price">
               <span class="original-price">THB 1,900 <span class="special-tag">SPECIAL PRICE</span></span>
               <span class="currency">THB</span>
-              <span class="amount">1,600</span>
+              <span class="amount">1,800</span>
               <span class="per">/ adult</span>
               <span class="child">Child (4-9 yrs): 1,000 THB</span>
               <div class="promo-banner">🎁 Book & Review to us — get FREE 1 Elephant Key Chain!</div>
@@ -1796,7 +1796,7 @@
                 <span class="value">12:30 - 01:00 PM</span>
               </div>
             </div>
-            <button class="book-btn" onclick="openModal('Half Day Morning - 1,600 THB')">Book Now</button>
+            <button class="book-btn" onclick="openModal('Half Day Morning - 1,800 THB')">Book Now</button>
           </div>
         </div>
         
@@ -1842,7 +1842,7 @@
             <div class="package-price">
               <span class="original-price">THB 1,900 <span class="special-tag">SPECIAL PRICE</span></span>
               <span class="currency">THB</span>
-              <span class="amount">1,600</span>
+              <span class="amount">1,800</span>
               <span class="per">/ adult</span>
               <span class="child">Child (4-9 yrs): 1,000 THB</span>
               <div class="promo-banner">🎁 Book & Review to us — get FREE 1 Elephant Key Chain!</div>
@@ -1857,7 +1857,7 @@
                 <span class="value">06:30 - 07:00 PM</span>
               </div>
             </div>
-            <button class="book-btn" onclick="openModal('Half Day Afternoon - 1,600 THB')">Book Now</button>
+            <button class="book-btn" onclick="openModal('Half Day Afternoon - 1,800 THB')">Book Now</button>
           </div>
         </div>
         
@@ -2334,8 +2334,8 @@
           <label>Tour Package *</label>
           <select name="tour_package" id="tourSelect" required>
             <option value="">Select a package</option>
-            <option value="Half Day Morning - 1,600 THB">Half Day Morning - 1,600 THB</option>
-            <option value="Half Day Afternoon - 1,600 THB">Half Day Afternoon - 1,600 THB</option>
+            <option value="Half Day Morning - 1,800 THB">Half Day Morning - 1,800 THB</option>
+            <option value="Half Day Afternoon - 1,800 THB">Half Day Afternoon - 1,800 THB</option>
             <option value="Full Day - 2,500 THB">Full Day - 2,500 THB</option>
           </select>
         </div>
@@ -2426,7 +2426,7 @@
           <div class="payment-info">
             <h4>Full Payment</h4>
             <p id="fullPriceDesc">Pay the full amount now</p>
-            <div class="payment-total" id="fullTotal">Total: 1,600 THB</div>
+            <div class="payment-total" id="fullTotal">Total: 1,800 THB</div>
           </div>
         </div>
       </div>
@@ -2673,8 +2673,8 @@
     let isSeoMode = false;
 
     const packagePrices = {
-      'Half Day Morning - 1,600 THB': { adult: 1600, child: 1000 },
-      'Half Day Afternoon - 1,600 THB': { adult: 1600, child: 1000 },
+      'Half Day Morning - 1,800 THB': { adult: 1800, child: 1000 },
+      'Half Day Afternoon - 1,800 THB': { adult: 1800, child: 1000 },
       'Full Day - 2,500 THB': { adult: 2500, child: 1500 }
     };
 
@@ -2750,7 +2750,7 @@
       if (amountType === 'deposit') {
         currentAmount = totalPeople * 500;
       } else {
-        const packagePrice = packagePrices[bookingData.tourPackage] || { adult: 1600, child: 1000 };
+        const packagePrice = packagePrices[bookingData.tourPackage] || { adult: 1800, child: 1000 };
         currentAmount = (adults * packagePrice.adult) + (children * packagePrice.child);
       }
 
@@ -2922,7 +2922,7 @@
         // Fill in whatever was left blank so the payment flow has real numbers to work with.
         bookingData.email = TEST_EMAIL;
         bookingData.phone = bookingData.phone || '+66909962308';
-        bookingData.tourPackage = bookingData.tourPackage || 'Half Day Morning - 1,600 THB';
+        bookingData.tourPackage = bookingData.tourPackage || 'Half Day Morning - 1,800 THB';
         bookingData.tourDate = bookingData.tourDate || new Date().toISOString().slice(0, 10);
         bookingData.adults = bookingData.adults || '1';
         bookingData.children = bookingData.children || '0';
@@ -2937,7 +2937,7 @@
       const totalPeople = adults + children;
       const depositTotal = totalPeople * 500;
       
-      const packagePrice = packagePrices[bookingData.tourPackage] || { adult: 1600, child: 1000 };
+      const packagePrice = packagePrices[bookingData.tourPackage] || { adult: 1800, child: 1000 };
       const fullTotal = (adults * packagePrice.adult) + (children * packagePrice.child);
       
       document.getElementById('depositTotal').textContent = `Total: ${depositTotal.toLocaleString()} THB`;
